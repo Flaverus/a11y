@@ -13,6 +13,6 @@ javascript:(function(){
       backgroundColor: 'black',
       pointerEvents: 'none'
     });
-    document.documentElement.appendChild(div);
+    document.body.appendChild(div);
   }
 })();

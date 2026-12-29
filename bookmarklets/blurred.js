@@ -14,6 +14,6 @@ javascript:(function(){
       WebkitBackdropFilter: 'blur(3px)',
       pointerEvents: 'none'
     });
-    document.documentElement.appendChild(div);
+    document.body.appendChild(div);
   }
 })();
