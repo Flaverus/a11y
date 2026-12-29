@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accessibility Vision Simulator</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<main class="card popup-card">
+  <h1>Vision Simulator</h1>
+
+  <details open>
+    <summary>Overlays &amp; Filters</summary>
+    <fieldset>
+      <legend class="visually-hidden">Overlays and Filters Settings</legend>
+
+      <div class="option">
+        <input type="checkbox" id="blur-toggle">
+        <label for="blur-toggle">Blurred</label>
+      </div>
+
+      <div class="sub-control">
+        <div class="control">
+          <label for="blur-range">Blur intensity</label>
+          <span id="blur-value">3 px</span>
+        </div>
+        <input type="range" id="blur-range" min="0" max="20" step="1" value="3">
+      </div>
+
+      <div class="option">
+        <input type="checkbox" id="grayscale-toggle">
+        <label for="grayscale-toggle">Grayscale</label>
+      </div>
+
+      <div class="option">
+        <input type="checkbox" id="blackout-toggle">
+        <label for="blackout-toggle">Blackout</label>
+      </div>
+    </fieldset>
+  </details>
+
+  <details open>
+    <summary>Colorblindness</summary>
+    <fieldset>
+      <legend class="visually-hidden">Colorblindness Settings</legend>
+
+      <div class="option">
+        <input type="radio" name="colorblindness" id="colorblindnessDefault" value="none" checked>
+        <label for="colorblindnessDefault">
+          <span class="option-title">No Colorblindness</span>
+          <span class="option-desc">Standard color perception.</span>
+        </label>
+      </div>
+
+      <div class="option">
+        <input type="radio" name="colorblindness" id="colorblindnessDeuteranopia" value="deuteranopia">
+        <label for="colorblindnessDeuteranopia">
+          <span class="option-title">Deuteranopia</span>
+          <span class="option-desc">Red-green color blindness; difficulty distinguishing green from red.</span>
+        </label>
+      </div>
+
+      <div class="option">
+        <input type="radio" name="colorblindness" id="colorblindnessProtanopia" value="protanopia">
+        <label for="colorblindnessProtanopia">
+          <span class="option-title">Protanopia</span>
+          <span class="option-desc">Red-blind; reds appear much darker and are confused with greens, browns, or blacks.</span>
+        </label>
+      </div>
+
+      <div class="option">
+        <input type="radio" name="colorblindness" id="colorblindnessTritanopia" value="tritanopia">
+        <label for="colorblindnessTritanopia">
+          <span class="option-title">Tritanopia</span>
+          <span class="option-desc">Blue-yellow color blindness; blues appear greenish and yellows look pink or light gray.</span>
+        </label>
+      </div>
+    </fieldset>
+  </details>
+
+  <button type="button" id="reset-btn" class="reset-btn">Reset All</button>
+</main>
+
+<script src="popup.js"></script>
+</body>
+</html>
