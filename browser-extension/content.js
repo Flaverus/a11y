@@ -2,7 +2,8 @@ if (!window.__a11ySimLoaded) {
     window.__a11ySimLoaded = true;
 
     const IDS = {
-        blackout: 'a11y-sim-blackout'
+        blackout: 'a11y-sim-blackout',
+        svg:      'a11y-sim-svg-filters'
     };
 
     const COLOR_MATRICES = {
@@ -11,18 +12,36 @@ if (!window.__a11ySimLoaded) {
         tritanopia:   '1.256 -0.077 -0.179 0 0 -0.078 0.931 0.148 0 0 0.005 0.691 0.304 0 0 0 0 0 1 0'
     };
 
-    const getColorFilterUrl = (type) => {
-        const matrix = COLOR_MATRICES[type];
-        const svg    = `<svg xmlns="http://www.w3.org/2000/svg"><defs><filter id="f"><feColorMatrix type="matrix" values="${matrix}"/></filter></defs></svg>`;
-        return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}#f")`;
-    };
-
     const onBodyReady = (callback) => {
         if (document.body) {
             callback();
         } else {
             document.addEventListener('DOMContentLoaded', callback, { once: true });
         }
+    };
+
+    const ensureSvgFilters = () => {
+        if (document.getElementById(IDS.svg) || !document.body) {
+            return;
+        }
+
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.id = IDS.svg;
+        svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        svg.setAttribute('version', '1.1');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.style.cssText =
+            'position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; border: none; padding: 0; margin: 0;';
+
+        const defs = Object.entries(COLOR_MATRICES)
+            .map(
+                ([name, matrix]) =>
+                    `<filter id="a11y-sim-${name}"><feColorMatrix type="matrix" values="${matrix}"/></filter>`
+            )
+            .join('');
+
+        svg.innerHTML = `<defs>${defs}</defs>`;
+        document.body.appendChild(svg);
     };
 
     const updateBlackout = (enabled) => {
@@ -74,11 +93,25 @@ if (!window.__a11ySimLoaded) {
             filters.push('grayscale(100%)');
         }
 
-        if (state.colorBlindness && COLOR_MATRICES[state.colorBlindness]) {
-            filters.push(getColorFilterUrl(state.colorBlindness));
+        const hasColorBlindness = Boolean(
+            state.colorBlindness && COLOR_MATRICES[state.colorBlindness]
+        );
+
+        if (hasColorBlindness) {
+            filters.push(`url("#a11y-sim-${state.colorBlindness}")`);
         }
 
-        document.documentElement.style.filter = filters.length > 0 ? filters.join(' ') : '';
+        const applyFilterValue = () => {
+            if (hasColorBlindness) {
+                ensureSvgFilters();
+            }
+            // Apply to <body> (like the working bookmarklets) so Firefox resolves the inline SVG filter reliably
+            document.body.style.filter = filters.length > 0 ? filters.join(' ') : '';
+            // Ensure no leftover filter remains on <html>
+            document.documentElement.style.filter = '';
+        };
+
+        onBodyReady(applyFilterValue);
     };
 
     // Restore saved state on page load / navigation
